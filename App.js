@@ -1,20 +1,33 @@
+import 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
+import RootNavigator from './src/navigation/RootNavigator';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { DataProvider } from './src/context/DataContext';
+import Toast from './src/components/Toast';
 
-export default function App() {
+function AppContainer() {
+  const colorScheme = useColorScheme();
+  const { themeMode } = useTheme();
+  const isDark = themeMode === 'dark' || (themeMode === 'system' && colorScheme === 'dark');
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer theme={isDark ? DarkTheme : DefaultTheme}>
+      <RootNavigator />
+      <Toast />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <ThemeProvider>
+      <DataProvider>
+        <AppContainer />
+      </DataProvider>
+    </ThemeProvider>
+  );
+}
